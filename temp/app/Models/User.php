@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,11 +16,6 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -30,11 +24,8 @@ class User extends Authenticatable
         ];
     }
 
-    /**
-     * Relación 1:1 con el registro académico del estudiante mediante su email.
-     */
-    public function estudiante()
+    public function perfilEstudiante()
     {
-        return $this->hasOne(Estudiante::class, 'email', 'email');
+        return $this->hasOne(PerfilEstudiante::class, 'email', 'email');
     }
 }
