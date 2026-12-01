@@ -10,12 +10,16 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-    {
-        Schema::create('matriculas', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
-    }
+{
+    Schema::create('matriculas', function (Blueprint $table) {
+        $table->id();
+        $table->foreignId('estudiante_id')->constrained()->cascadeOnDelete();
+        $table->foreignId('curso_id')->constrained()->cascadeOnDelete();
+        $table->string('periodo')->default('2026-2');
+        $table->string('estado')->default('Matriculado');
+        $table->timestamps();
+    });
+}
 
     /**
      * Reverse the migrations.
