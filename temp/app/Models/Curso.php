@@ -6,10 +6,17 @@ use Illuminate\Database\Eloquent\Model;
 
 class Curso extends Model
 {
-    protected $fillable = ['codigo', 'nombre', 'creditos'];
+    protected $table = 'curso';
+
+    protected $fillable = [
+        'codigo',
+        'nombre',
+        'descripcion',
+        'creditos',
+    ];
 
     public function matriculas()
     {
-        return $this->hasMany(Matricula::class);
+        return $this->hasMany(Matricula::class, 'curso_id');
     }
 }
