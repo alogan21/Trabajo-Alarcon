@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mi Espacio - Estudiante</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white !important; }
+            .shadow { box-shadow: none !important; border: 1px solid #e5e7eb; }
+        }
+    </style>
 </head>
 <body class="bg-gray-100 text-gray-800 min-h-screen">
-    <nav class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shadow">
+    <nav class="bg-indigo-700 text-white px-6 py-4 flex justify-between items-center shadow no-print">
         <div class="flex items-center gap-2">
             <span class="font-bold text-lg">Portal Académico</span>
             <span class="bg-indigo-900 text-xs px-2.5 py-1 rounded uppercase tracking-wider">Estudiante</span>
@@ -24,9 +31,38 @@
     </nav>
 
     <main class="max-w-5xl mx-auto py-8 px-4 space-y-6">
+        <!-- Panel Resumen Personal -->
+        @if ($estudiante)
+            <section class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-lg shadow border-l-4 border-indigo-600">
+                    <span class="text-xs uppercase text-gray-500 font-semibold">Total Matrículas</span>
+                    <p class="text-2xl font-bold text-gray-800 mt-1">{{ $resumen['total'] }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow border-l-4 border-green-600">
+                    <span class="text-xs uppercase text-gray-500 font-semibold">Cursos Activos</span>
+                    <p class="text-2xl font-bold text-green-700 mt-1">{{ $resumen['activas'] }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow border-l-4 border-blue-600">
+                    <span class="text-xs uppercase text-gray-500 font-semibold">Finalizados</span>
+                    <p class="text-2xl font-bold text-blue-700 mt-1">{{ $resumen['finalizadas'] }}</p>
+                </div>
+                <div class="bg-white p-4 rounded-lg shadow border-l-4 border-amber-500">
+                    <span class="text-xs uppercase text-gray-500 font-semibold">Créditos Válidos</span>
+                    <p class="text-2xl font-bold text-amber-600 mt-1">{{ $resumen['creditos'] }}</p>
+                </div>
+            </section>
+        @endif
+
         <!-- Ficha del Estudiante -->
         <section class="bg-white p-6 rounded-lg shadow">
-            <h2 class="text-xl font-semibold text-indigo-800 border-b pb-2 mb-4">Mi Perfil Académico</h2>
+            <div class="flex justify-between items-center border-b pb-2 mb-4">
+                <h2 class="text-xl font-semibold text-indigo-800">Mi Perfil Académico</h2>
+                @if ($estudiante)
+                    <button onclick="window.print()" class="no-print bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold px-3 py-1.5 rounded border border-indigo-200 transition">
+                        Imprimir Constancia
+                    </button>
+                @endif
+            </div>
 
             @if ($estudiante)
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
@@ -62,11 +98,40 @@
             @endif
         </section>
 
-        <!-- Únicamente sus propios cursos matriculados -->
+        <!-- Únicamente sus propios cursos matriculados + Filtros -->
         <section class="bg-white p-6 rounded-lg shadow">
-            <h2 class="text-xl font-semibold text-indigo-800 border-b pb-2 mb-4">Mis Cursos Matriculados</h2>
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b pb-3 mb-4">
+                <h2 class="text-xl font-semibold text-indigo-800">Mis Cursos Matriculados</h2>
 
-            @if ($estudiante && $estudiante->matriculas->isNotEmpty())
+                @if ($estudiante)
+                    <form method="GET" action="{{ route('estudiante.portal') }}" class="flex flex-wrap items-center gap-2 text-sm no-print">
+                        <select name="periodo" class="border border-gray-300 rounded px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Todos los periodos</option>
+                            <option value="2026-I" @selected(request('periodo') === '2026-I')>2026-I</option>
+                            <option value="2026-II" @selected(request('periodo') === '2026-II')>2026-II</option>
+                        </select>
+
+                        <select name="estado" class="border border-gray-300 rounded px-2.5 py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="">Todos los estados</option>
+                            <option value="activa" @selected(request('estado') === 'activa')>Activa</option>
+                            <option value="finalizada" @selected(request('estado') === 'finalizada')>Finalizada</option>
+                            <option value="anulada" @selected(request('estado') === 'anulada')>Anulada</option>
+                        </select>
+
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded font-medium transition">
+                            Filtrar
+                        </button>
+
+                        @if (request()->filled('periodo') || request()->filled('estado'))
+                            <a href="{{ route('estudiante.portal') }}" class="text-gray-500 hover:text-gray-700 underline text-xs px-1">
+                                Limpiar
+                            </a>
+                        @endif
+                    </form>
+                @endif
+            </div>
+
+            @if ($estudiante && $matriculas->isNotEmpty())
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
@@ -79,7 +144,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y text-sm">
-                            @foreach ($estudiante->matriculas as $matricula)
+                            @foreach ($matriculas as $matricula)
                                 <tr class="hover:bg-gray-50">
                                     <td class="py-3 px-4 font-mono text-gray-700">{{ $matricula->codigo }}</td>
                                     <td class="py-3 px-4">
@@ -103,7 +168,7 @@
                     </table>
                 </div>
             @else
-                <p class="text-gray-500 text-sm">No tienes cursos matriculados en este periodo.</p>
+                <p class="text-gray-500 text-sm">No se encontraron cursos matriculados con los filtros seleccionados.</p>
             @endif
         </section>
     </main>
