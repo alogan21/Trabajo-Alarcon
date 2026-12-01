@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Estudiante;
+use App\Models\PerfilEstudiante;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
@@ -12,7 +12,7 @@ class PortalEstudianteController extends Controller
     {
         $user = Auth::user();
 
-        $estudiante = Estudiante::with(['matriculas.curso'])
+        $estudiante = PerfilEstudiante::with(['matriculas.curso'])
             ->where('email', $user->email)
             ->first();
 
